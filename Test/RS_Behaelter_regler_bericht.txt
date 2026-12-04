@@ -1,0 +1,65 @@
+========================================================================
+BORIS Regler-Assistent - Ergebnis
+========================================================================
+Datei   : RS_Behaelter.sbl
+Strecke : Superblock RS_Behaelter.sbl
+Eingaenge: y_Ventil 0-100%, z_Vordruck, z_Entnahme
+Ausgaenge: x_Zufluss, x_Fuellstand
+
+Erkannte Bloecke / Modell:
+  - Begrenzer  0 ... 100
+  - PT1  K=0.05  T=4 s
+  - Totzeit  Tt=6 s
+  - P  K=1
+  - P  K=1
+  - P  K=1
+  - Ue-Fkt  40/(1 + 160 s + 2400 s^2)  = K=40, T = 143.2 s, 16.75 s
+  - P  K=1
+
+1) STRECKENKENNWERTE  (Sprung 20 auf 'y_Ventil 0-100%', Offset korrigiert)
+  x_Zufluss:
+    Anfangswert 0.3 -> Endwert 1.3   =>  K_S = 0.05
+    Tu = 5.998 s   Tg = 4.119 s   Tg/Tu = 0.687   T-Summe = 10 s
+    Modell: PT1  K=0.05  T=4 s  Tt=6 s
+  x_Fuellstand:
+    Anfangswert 24 -> Endwert 64   =>  K_S = 2
+    Tu = 25.1 s   Tg = 146.1 s   Tg/Tu = 5.82   T-Summe = 171 s
+    Modell: PT1  K=2  T=145.9 s  Tt=25.1 s
+    (Fuer die BORIS-PID-Funktion: genau diese K_S/Tu/Tg von Hand eintragen.)
+
+2) STRUKTUR: KASKADE   innen = x_Zufluss   aussen = x_Fuellstand
+   Ersatzstrecke fuer aussen (geschlossener innerer Kreis + langsamer Teil):
+    K_S = 40   Tu = 27.91 s   Tg = 148.1 s   T-Summe = 175.7 s
+   Innerer Kreis geschlossen: T-Summe 10.24 s  ->  17.2x schneller als aussen  (Ziel >= 3)
+
+3) REGLER FUER BORIS
+  RE_h  (innerer Regler)
+    Reglertyp      : PI
+    KPR            = 16.482
+    Ti (TN)        = 11.997 s
+    Td (TV)        = -  (D-Anteil aus)
+    Begrenzung     : ymin = 0   ymax = 100   -> Anti-Windup-Halt
+    Entwurf        : CHR Stoerverhalten, aperiodisch (innen: schnell, Stoerungen frueh ausregeln)
+    Korrektur      : per Simulation optimiert (Ziel: max. 10 % Ueberschwingen innen): Kp x2, Tn x0.5  [Startwert Kp=8.241, Tn=23.99 s]
+    Test innen     : Ueberschwingen 1.05 %
+
+  RE_m  (aeusserer Regler)
+    Reglertyp      : PI
+    KPR            = 0.027859
+    Ti (TN)        = 124.39 s
+    Td (TV)        = -  (D-Anteil aus)
+    Begrenzung     : ymin = 0.3   ymax = 5.3   -> Anti-Windup-Halt
+    Entwurf        : CHR Fuehrungsverhalten, aperiodisch
+    Korrektur      : per Simulation optimiert (Ziel: max. 5 % Ueberschwingen): Kp x0.6, Tn x0.7  [Startwert Kp=0.04643, Tn=177.7 s]
+    Test aussen    : Ueberschwingen 1.62 %  (kleiner Sprung am Arbeitspunkt)
+    -> RE_m begrenzen auf den Bereich, den x_Zufluss ueberhaupt erreicht.
+
+4) GESAMTTEST (Sollwertsprung aus der Ruhelage, wie in BORIS)
+   Sollwert w = 144   Ueberschwingen = 0.864 %
+   Erreichbar fuer x_Fuellstand: 24 ... 224  (bei y = 0 ... 100)
+   Stoersprung z_Vordruck = -0.9 bei t = 878.7 s
+   Simulationszeit in BORIS dafuer: ca. 1.76e+03 s
+
+HINWEISE:
+  ! Tg/Tu = 0.687 < 3: schwer regelbare Strecke, Ergebnis kritisch pruefen
+========================================================================
