@@ -8,6 +8,7 @@ dist/
 # Archive / alte Staende
 *.zip
 boris_regler_vor_Kap7.py
+Aufgabe_*.bsy
 
 # Python
 __pycache__/

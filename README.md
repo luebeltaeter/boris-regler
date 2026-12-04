@@ -37,4 +37,3 @@ Alle Optionen stehen im Kopf von `boris_regler.py`.
 | `boris_gui.py` | Oberfläche (tkinter) |
 | `boris_regler.py` | Rechenkern und Kommandozeilen-Tool |
 | `Test/` | Beispiel-Strecken mit erzeugten Berichten und Diagrammen |
-| `Aufgabe_6_1.bsy` | Beispiel-Systemdatei |
